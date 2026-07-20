@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auzi — Concept by YipLabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============
+   espresso #1C1611 · umber #26201A · gallery #E8E7E3 (cool, not cream)
+   champagne #C6A15B · sheen #E9D2A1 · garnet #8A3346                    */
+:root{
+  --espresso:#1C1611;
+  --umber:#26201A;
+  --gallery:#E8E7E3;
+  --gallery-2:#DEDCD6;
+  --ink:#1C1815;
+  --ink-muted:#5A5148;
+  --text:#EDE6D8;
+  --text-muted:#A2967F;
+  --gold:#C6A15B;
+  --gold-bright:#E9D2A1;
+  --garnet:#8A3346;
+  --rule:rgba(198,161,91,.22);
+  --rule-dark:rgba(28,24,21,.16);
+  --r-xs:5px;   /* hairline inner rules */
+  --r-sm:10px;  /* buttons, chips, inputs */
+  --r-md:14px;  /* product shots, panels, editorial plates */
+  --r-lg:20px;  /* large photography plates */
+  --ease:cubic-bezier(.22,.61,.2,1);
+  --pad:clamp(1.25rem,4vw,3rem);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--espresso);color:var(--text);
+  font-family:'Manrope',system-ui,sans-serif;font-weight:300;font-size:16px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--gold);color:var(--espresso)}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;letter-spacing:-.012em}
+.h-display{font-size:clamp(2.6rem,6.8vw,5.2rem)}
+.h-section{font-size:clamp(2rem,4.4vw,3.3rem)}
+em{font-style:italic;color:var(--gold-bright)}
+.light em{color:var(--garnet)}
+.lede{font-size:clamp(1rem,1.35vw,1.12rem);color:var(--text-muted);max-width:34em;text-wrap:pretty}
+.light .lede{color:var(--ink-muted)}
+
+.wrap{max-width:1200px;margin:0 auto;padding-inline:var(--pad)}
+section{position:relative}
+.section-pad{padding-block:clamp(5rem,10vw,8.5rem)}
+.skip{position:fixed;left:1rem;top:-4rem;z-index:200;background:var(--gold);color:var(--espresso);padding:.6rem 1.1rem;border-radius:var(--r-sm);font-weight:600;transition:top .25s var(--ease)}
+.skip:focus{top:1rem}
+
+/* ============ PHOTO PLATES (client photography drops in here) ============ */
+.plate{
+  position:relative;overflow:hidden;border-radius:var(--r-lg);
+  background:
+    radial-gradient(88% 70% at 28% 22%, rgba(233,210,161,.14), transparent 62%),
+    radial-gradient(70% 80% at 82% 88%, rgba(138,51,70,.16), transparent 60%),
+    linear-gradient(148deg,#332A21 0%, #221B15 52%, #14100C 100%);
+}
+.plate::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(112deg,transparent 38%,rgba(233,210,161,.07) 50%,transparent 62%);
+}
+.plate::after{content:"";position:absolute;inset:11px;border:1px solid rgba(233,210,161,.13);border-radius:var(--r-xs)}
+.plate--light{
+  background:
+    radial-gradient(80% 70% at 30% 25%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(70% 70% at 78% 82%, rgba(198,161,91,.2), transparent 58%),
+    linear-gradient(150deg,#D9D6CF,#C9C5BC);
+}
+.plate--light::after{border-color:rgba(28,24,21,.14)}
+.plate-tag{
+  position:absolute;left:16px;bottom:13px;z-index:2;
+  font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(233,210,161,.5);
+}
+.plate--light .plate-tag{color:rgba(28,24,21,.42)}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;gap:.7rem;position:relative;overflow:hidden;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:.76rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+  padding:.95rem 1.7rem;border:1px solid var(--gold);border-radius:var(--r-sm);
+  color:var(--gold-bright);background:transparent;transition:color .35s var(--ease);
+}
+.btn::before{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease);z-index:-1}
+.btn:hover{color:var(--espresso)}
+.btn:hover::before{transform:scaleX(1)}
+.btn--solid{background:var(--gold);color:var(--espresso);font-weight:600}
+.btn--solid::before{background:var(--gold-bright)}
+.btn--solid:hover{color:var(--espresso)}
+.btn--ghost{border-color:rgba(237,230,216,.25);color:var(--text)}
+.btn--ghost::before{background:var(--gallery)}
+.btn--sm{padding:.68rem 1.2rem;font-size:.7rem}
+
+/* ============ HEADER ============ */
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-bright));z-index:120}
+header{
+  position:fixed;inset:0 0 auto 0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:1.1rem var(--pad);border-bottom:1px solid transparent;
+  transition:background .4s var(--ease),padding .4s var(--ease),border-color .4s var(--ease);
+}
+header.scrolled{background:rgba(28,22,17,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-block:.72rem;border-color:var(--rule)}
+.wordmark{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.32rem;letter-spacing:.42em;text-indent:.42em;color:var(--gallery)}
+.wordmark sup{font-size:.48em;letter-spacing:0;color:var(--gold);vertical-align:.95em}
+nav{display:flex;gap:2.4rem;font-size:.76rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted)}
+nav a{transition:color .3s}
+nav a:hover{color:var(--gold-bright)}
+.header-cta{display:inline-flex}
+
+/* ============ HERO ============ */
+.hero{min-height:100svh;display:flex;align-items:center;overflow:hidden;padding-top:5rem}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg .plate{position:absolute;inset:0;border-radius:0}
+.hero-bg .plate::after{inset:0;border:0}
+.hero-scrim{position:absolute;inset:0;background:linear-gradient(96deg,rgba(20,16,12,.95) 0%,rgba(20,16,12,.82) 42%,rgba(20,16,12,.45) 100%)}
+.hero .wrap{position:relative;z-index:5;width:100%}
+.announce{
+  position:absolute;top:calc(1.1rem + 54px);left:0;right:0;text-align:center;z-index:6;
+  font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);
+}
+.announce b{color:var(--gold);font-weight:500}
+.collection-tag{font-family:'Cormorant Garamond',serif;font-size:1.05rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.8rem}
+.hero h1{max-width:11.5em;color:var(--gallery)}
+.hero h1 .row{display:block;overflow:hidden}
+.hero h1 .row span{display:inline-block}
+.hero .lede{margin-top:1.9rem}
+.hero-ctas{display:flex;gap:1rem;margin-top:2.8rem;flex-wrap:wrap}
+.hero-foot{
+  position:absolute;bottom:2rem;left:0;right:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;
+  padding-inline:var(--pad);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-muted);
+}
+.scroll-cue{display:flex;flex-direction:column;align-items:center;gap:.55rem}
+.scroll-cue .line{width:1px;height:48px;background:linear-gradient(var(--gold),transparent);animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* --- the mark: animated sound-arc, top right --- */
+.mark{position:absolute;right:-9vw;top:46%;transform:translateY(-50%);width:min(52vw,660px);z-index:2;pointer-events:none}
+.mark svg{width:100%;height:auto;overflow:visible}
+#ringOuter{transform-origin:392px 348px;animation:spin 64s linear infinite}
+#ringDots{transform-origin:392px 348px;animation:spin 96s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bead{
+  offset-path:path("M 560 96 A 262 262 0 1 0 566 600");
+  offset-rotate:0deg;
+  animation:travel 9s cubic-bezier(.5,0,.5,1) infinite;
+}
+@keyframes travel{0%{offset-distance:0%;opacity:0}8%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.pulse{transform-origin:center;animation:pulse 3.6s var(--ease) infinite}
+@keyframes pulse{0%,100%{opacity:.35;r:5}50%{opacity:1;r:8}}
+
+/* ============ DECISION BAND (Loop) ============ */
+.decide{border-block:1px solid var(--rule);background:var(--umber)}
+.decide .wrap{display:flex;justify-content:center;gap:clamp(1.5rem,5vw,4.5rem);flex-wrap:wrap;padding-block:1.15rem}
+.decide a{
+  display:inline-flex;align-items:baseline;gap:.6rem;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--text);transition:color .3s;
+}
+.decide a:hover{color:var(--gold-bright)}
+.decide a i{font-style:normal;color:var(--gold);font-size:.72rem;letter-spacing:.08em}
+
+/* ============ PRESS ============ */
+.press{padding-block:clamp(3.5rem,7vw,5.5rem);background:var(--espresso);border-bottom:1px solid var(--rule)}
+.press-quote{text-align:center;margin-bottom:2.4rem}
+.press-quote .q{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.5rem,3vw,2.3rem);color:var(--gallery)}
+.press-quote .src{margin-top:.8rem;font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--text-muted)}
+.marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;gap:4.5rem;width:max-content;animation:marq 44s linear infinite}
+.marquee span{font-family:'Cormorant Garamond',serif;font-size:1.25rem;color:var(--text-muted);white-space:nowrap}
+.marquee i{color:var(--gold);font-style:normal;font-size:.72em}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ============ CONCIERGE ============ */
+.step-label{font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:1.3rem;font-weight:500}
+.step-label b{color:var(--text-muted);font-weight:400}
+.concierge h2{color:var(--gallery);max-width:13em}
+.chips{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2.6rem}
+.chip{
+  font-family:'Cormorant Garamond',serif;font-size:1.22rem;padding:.92rem 1.75rem;
+  border:1px solid var(--rule);border-radius:var(--r-sm);background:transparent;color:var(--text);cursor:pointer;
+  transition:border-color .3s,color .3s,background .3s,transform .3s var(--ease);
+}
+.chip:hover{border-color:var(--gold);color:var(--gold-bright);transform:translateY(-2px)}
+.chip.active{background:var(--gold);border-color:var(--gold);color:var(--espresso)}
+.chip--sm{font-size:1.02rem;padding:.75rem 1.35rem}
+.panel{display:none}
+.panel.show{display:block;animation:fadeUp .55s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.result{
+  margin-top:2.6rem;padding:2.2rem;border:1px solid var(--rule);border-radius:var(--r-md);
+  background:linear-gradient(160deg,var(--umber),var(--espresso));
+  display:none;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;
+}
+.result.show{display:flex;animation:fadeUp .55s var(--ease) both}
+.result .headline{font-family:'Cormorant Garamond',serif;font-size:clamp(1.45rem,2.5vw,2rem);color:var(--gallery)}
+.result .fine{margin-top:.5rem;font-size:.85rem;color:var(--text-muted)}
+.reset-link{background:none;border:none;color:var(--text-muted);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;margin-top:1.5rem;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.reset-link:hover{color:var(--gold-bright)}
+.assurances{display:flex;gap:2.6rem;margin-top:3.2rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:1.9rem}
+.assurances div{font-size:.82rem;color:var(--text-muted)}
+.assurances b{display:block;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.12rem;color:var(--gallery);margin-bottom:.15rem}
+
+/* ============ LIGHT ============ */
+.light{background:var(--gallery);color:var(--ink)}
+.light h2,.light h3{color:var(--ink)}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;flex-wrap:wrap;margin-bottom:clamp(2.6rem,5vw,4rem)}
+.section-head .sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;color:var(--ink-muted)}
+.concierge .section-head .sub,.journal .section-head .sub{color:var(--text-muted)}
+
+/* ============ COLLECTION (HoE grid + swap, Loop labels) ============ */
+.grid-products{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3rem}
+.product{transition:transform .5s var(--ease)}
+.product:hover{transform:translateY(-5px)}
+.shot{position:relative;aspect-ratio:1/1.16;border:1px solid var(--rule-dark);border-radius:var(--r-md);overflow:hidden}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .55s var(--ease)}
+.face--product{background:radial-gradient(120% 100% at 50% 18%,#3A3028,var(--espresso) 78%)}
+.face--product svg{width:54%;height:auto;transition:transform .6s var(--ease)}
+.face--worn{opacity:0;border-radius:inherit}
+.face--worn.plate::after{inset:9px;border-radius:var(--r-xs)}
+.product:hover .face--worn{opacity:1}
+.product:hover .face--product svg{transform:rotate(-3deg) scale(1.03)}
+.sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(233,210,161,.16) 50%,transparent 58%);transform:translateX(-120%);transition:transform .9s var(--ease);z-index:3}
+.product:hover .sheen{transform:translateX(120%)}
+.product-info{padding-top:1.1rem;display:flex;flex-direction:column;gap:.25rem}
+.product-info .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.product-info h3{font-size:1.4rem}
+.price{font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:var(--ink-muted)}
+.use{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--garnet)}
+.fit{font-size:.82rem;color:var(--ink-muted)}
+.collection-foot{margin-top:2.8rem;text-align:center}
+.link-line{font-size:.76rem;letter-spacing:.17em;text-transform:uppercase;border-bottom:1px solid var(--gold);padding-bottom:3px;color:var(--ink);transition:color .3s}
+.light .link-line:hover{color:var(--garnet)}
+
+/* ============ STORIES (Cece) ============ */
+.stories{background:var(--gallery-2)}
+.story{display:grid;grid-template-columns:minmax(78px,.5fr) 1.15fr 1.25fr;gap:clamp(1.4rem,3.6vw,3.6rem);align-items:center;padding-block:clamp(2.4rem,4.6vw,3.6rem);border-top:1px solid var(--rule-dark)}
+.story:last-of-type{border-bottom:1px solid var(--rule-dark)}
+.story .numeral{font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,6vw,5.2rem);line-height:1;color:var(--gold);font-weight:300}
+.story .plate{aspect-ratio:4/3}
+.story.flip{grid-template-columns:1.25fr 1.15fr minmax(78px,.5fr)}
+.story.flip .numeral{order:3;text-align:right}
+.story.flip .plate{order:2}
+.story.flip .story-body{order:1}
+.story h3{font-size:clamp(1.55rem,2.5vw,2.1rem);margin-bottom:.8rem}
+.story p{color:var(--ink-muted);max-width:32em;text-wrap:pretty}
+.story .quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;color:var(--ink);margin-top:1rem;padding-left:1rem;border-left:1px solid var(--gold)}
+.spec{margin-top:1.2rem;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-muted)}
+.spec i{font-style:normal;color:var(--gold);padding-inline:.5rem}
+.story .link-line{display:inline-block;margin-top:1.3rem}
+
+/* ============ ATELIER ============ */
+.atelier{background:var(--espresso);overflow:hidden}
+.atelier::before{content:"";position:absolute;inset:0;background:radial-gradient(46% 44% at 50% 55%,rgba(198,161,91,.12),transparent 70%)}
+.atelier .wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.atelier .plate{aspect-ratio:4/5}
+.atelier h2{color:var(--gallery)}
+.atelier .lede{margin-top:1.5rem}
+.atelier-specs{display:flex;gap:2rem;margin-top:2.2rem;flex-wrap:wrap;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-muted)}
+.atelier .btn{margin-top:2.4rem}
+.atelier .note{margin-top:1.2rem;font-size:.82rem;color:var(--text-muted)}
+
+/* ============ JOURNAL ============ */
+.journal{background:var(--umber);border-top:1px solid var(--rule)}
+.journal h2{color:var(--gallery)}
+.grid-journal{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
+.entry{display:flex;flex-direction:column;gap:.9rem;transition:transform .45s var(--ease)}
+.entry:hover{transform:translateY(-4px)}
+.entry .plate{aspect-ratio:3/2;border-radius:var(--r-md)}
+.entry .meta{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.entry h3{font-size:1.5rem;color:var(--gallery)}
+.entry p{font-size:.9rem;color:var(--text-muted);text-wrap:pretty}
+.entry .read{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text);transition:color .3s}
+.entry:hover .read{color:var(--gold-bright)}
+.journal-foot{margin-top:2.6rem}
+.journal-foot .link-line{color:var(--text)}
+.journal-foot .link-line:hover{color:var(--gold-bright)}
+
+/* ============ FOOTER ============ */
+footer{background:var(--espresso);border-top:1px solid var(--rule);padding:clamp(3.5rem,7vw,5.5rem) var(--pad) 2.2rem}
+.foot-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1.4fr;gap:2.8rem}
+.foot-brand .wordmark{font-size:1.9rem}
+.foot-brand p{margin-top:1.1rem;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.12rem;color:var(--text-muted)}
+.foot-col h4{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:1.1rem}
+.foot-col a{display:block;padding-block:.32rem;color:var(--text-muted);font-size:.9rem;transition:color .3s}
+.foot-col a:hover{color:var(--gold-bright)}
+.circle p{font-size:.9rem;color:var(--text-muted);margin-bottom:1.1rem;text-wrap:pretty}
+.circle-form{display:flex;border:1px solid var(--rule);border-radius:var(--r-sm);overflow:hidden}
+.circle-form input{flex:1;background:transparent;border:none;padding:.9rem 1.05rem;color:var(--text);font-family:'Manrope',sans-serif;font-size:.9rem;min-width:0}
+.circle-form input::placeholder{color:var(--text-muted)}
+.circle-form input:focus{outline:none}
+.circle-form button{background:var(--gold);border:none;color:var(--espresso);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:0 1.35rem;cursor:pointer;transition:background .3s}
+.circle-form button:hover{background:var(--gold-bright)}
+.foot-base{max-width:1200px;margin:3.2rem auto 0;padding-top:1.7rem;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;font-size:.73rem;color:var(--text-muted)}
+.foot-base i{font-style:normal;color:var(--gold)}
+
+[data-reveal]{will-change:transform,opacity}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1000px){
+  .grid-products{grid-template-columns:repeat(2,1fr)}
+  .grid-journal{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .atelier .wrap{grid-template-columns:1fr}
+  .atelier .plate{max-width:420px;aspect-ratio:3/2}
+  .story,.story.flip{grid-template-columns:1fr;gap:1.3rem}
+  .story .numeral,.story.flip .numeral{order:0;text-align:left;font-size:2.8rem}
+  .story.flip .plate{order:1}.story.flip .story-body{order:2}
+  .story .plate{max-width:460px}
+}
+@media(max-width:760px){
+  nav,.header-cta{display:none}
+  .grid-products{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .mark{right:-34vw;top:22%;width:96vw;opacity:.5}
+  .hero-foot .hide-m{display:none}
+  .decide .wrap{gap:1rem 1.6rem;padding-block:1rem}
+  .decide a{font-size:.7rem}
+}
+/* ============ REDUCED MOTION ============ */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .bead{offset-distance:62%;opacity:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress"></div>
+
+<header id="header">
+  <a class="wordmark" href="#">AUZI<sup>®</sup></a>
+  <nav aria-label="Primary">
+    <a href="#collection">Shop</a>
+    <a href="#stories">Story</a>
+    <a href="#atelier">Bespoke</a>
+    <a href="#journal">Journal</a>
+  </nav>
+  <a href="#concierge" class="btn btn--sm header-cta">Find your device · 20 sec</a>
+</header>
+
+<main id="main">
+
+<!-- ===== HERO — campaign plate + animated mark ===== -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="plate"><span class="plate-tag">Campaign film or hero still — 16:9</span></div>
+    <div class="hero-scrim"></div>
+  </div>
+
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 784 696" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="goldArc" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#E9D2A1"/><stop offset=".5" stop-color="#C6A15B"/><stop offset="1" stop-color="#6E5426"/>
+        </linearGradient>
+        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle id="ringOuter" cx="392" cy="348" r="300" stroke="#C6A15B" stroke-opacity=".16" stroke-width="1" stroke-dasharray="2 16"/>
+      <circle id="ringDots" cx="392" cy="348" r="222" stroke="#C6A15B" stroke-opacity=".13" stroke-width="1" stroke-dasharray="1 26"/>
+      <path id="arcPath" d="M 560 96 A 262 262 0 1 0 566 600" stroke="url(#goldArc)" stroke-width="2.4" filter="url(#glow)" stroke-linecap="round"/>
+      <circle class="bead" r="4.5" fill="#F6E7C4" filter="url(#glow)"/>
+      <circle class="pulse" cx="560" cy="96" r="5" fill="#E9D2A1" filter="url(#glow)"/>
+      <circle cx="566" cy="600" r="3" fill="#C6A15B"/>
+    </svg>
+  </div>
+
+  <p class="announce">Handcrafted in precious metals · <b>Free worldwide delivery</b> · Fits any BTE / RIC &amp; cochlear</p>
+
+  <div class="wrap">
+    <p class="collection-tag">The Hearloom Collection</p>
+    <h1 class="h-display">
+      <span class="row"><span>Hearing technology,</span></span>
+      <span class="row"><span><em>worn like treasure.</em></span></span>
+    </h1>
+    <p class="lede" data-reveal>Precious-metal jewellery, handcrafted to fit your exact hearing aid or cochlear implant. Not hidden. Not beige. Designed to be seen.</p>
+    <div class="hero-ctas" data-reveal>
+      <a class="btn btn--solid" href="#concierge">Find your device</a>
+      <a class="btn btn--ghost" href="#collection">Shop the collection</a>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <span class="hide-m">Sterling silver · 9k &amp; 18k gold · Gemstones</span>
+    <span class="scroll-cue"><span>Scroll</span><span class="line"></span></span>
+    <span class="hide-m">London — worn worldwide</span>
+  </div>
+</section>
+
+<!-- ===== DECISION BAND (Loop) ===== -->
+<section class="decide" aria-label="Help me choose">
+  <div class="wrap">
+    <a href="#concierge">Find your device <i>20 sec</i></a>
+    <a href="#collection">Compare covers</a>
+    <a href="#collection">Shop by device</a>
+    <a href="#atelier">Design your own</a>
+  </div>
+</section>
+
+<!-- ===== PRESS ===== -->
+<section class="press" aria-label="Press">
+  <div class="press-quote" data-reveal>
+    <p class="q">“Hearing aids get a bit of luster.”</p>
+    <p class="src">— The New York Times</p>
+  </div>
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>The New York Times</span><i>◆</i><span>Forbes</span><i>◆</i><span>Fast Company</span><i>◆</i><span>Retail Jeweller</span><i>◆</i><span>JCK</span><i>◆</i><span>Professional Jeweller</span><i>◆</i><span>Katerina Pérez</span><i>◆</i>
+      <span aria-hidden="true">The New York Times</span><i aria-hidden="true">◆</i><span aria-hidden="true">Forbes</span><i aria-hidden="true">◆</i><span aria-hidden="true">Fast Company</span><i aria-hidden="true">◆</i><span aria-hidden="true">Retail Jeweller</span><i aria-hidden="true">◆</i><span aria-hidden="true">JCK</span><i aria-hidden="true">◆</i><span aria-hidden="true">Professional Jeweller</span><i aria-hidden="true">◆</i><span aria-hidden="true">Katerina Pérez</span><i aria-hidden="true">◆</i>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONCIERGE ===== -->
+<section class="concierge section-pad" id="concierge">
+  <div class="wrap">
+    <p class="step-label" id="stepLabel">01 <b>· Your device</b></p>
+    <h2 class="h-section">Made for your <em>exact</em> device.</h2>
+    <p class="lede" style="margin-top:1.3rem">Begin with your brand. The concierge does the rest — and your answer travels with your order, so you never type it twice.</p>
+
+    <div id="step1">
+      <div class="chips" role="group" aria-label="Choose your device brand">
+        <button class="chip" data-brand="Phonak">Phonak</button>
+        <button class="chip" data-brand="Oticon">Oticon</button>
+        <button class="chip" data-brand="Cochlear">Cochlear</button>
+        <button class="chip" data-brand="MED-EL">MED-EL</button>
+        <button class="chip" data-brand="ReSound">ReSound</button>
+        <button class="chip" data-brand="Widex">Widex</button>
+        <button class="chip" data-brand="Signia">Signia</button>
+        <button class="chip" data-brand="Starkey">Starkey</button>
+        <button class="chip" data-brand="another brand">Other</button>
+      </div>
+    </div>
+
+    <div class="panel" id="step2">
+      <div class="chips" role="group" aria-label="Choose your device type">
+        <button class="chip chip--sm" data-type="Behind-the-Ear">Behind-the-Ear</button>
+        <button class="chip chip--sm" data-type="Receiver-in-Canal">Receiver-in-Canal</button>
+        <button class="chip chip--sm" data-type="Cochlear processor">Cochlear processor</button>
+        <button class="chip chip--sm" data-type="BAHA / bone conduction">BAHA / Bone conduction</button>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <div>
+        <p class="headline" id="resultHeadline">Every model, covered.</p>
+        <p class="fine">Handcrafted to your device in 6–8 weeks · carried through to checkout automatically.</p>
+      </div>
+      <a class="btn btn--solid" href="#collection">See your matches</a>
+    </div>
+    <button class="reset-link" id="resetConcierge" hidden>Start again</button>
+
+    <div class="assurances">
+      <div><b>6–10 g</b>Featherweight, all day</div>
+      <div><b>Zero coverage</b>Microphones &amp; buttons stay free</div>
+      <div><b>Any device</b>If it isn't listed, we custom-fit it</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COLLECTION ===== -->
+<section class="light section-pad" id="collection">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="h-section">The Collection.</h2>
+      <p class="sub">Everyday to Atelier — loved by wearers in 30+ countries.</p>
+    </div>
+    <div class="grid-products">
+
+      <article class="product" data-reveal>
+        <div class="shot">
+          <div class="face face--product">
+            <svg viewBox="0 0 200 220" fill="none" aria-label="Auzi Everyday, sterling silver cover">
+              <defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F2F5"/><stop offset=".55" stop-color="#B9BAC4"/><stop offset="1" stop-color="#7E7F8A"/></linearGradient></defs>
+              <path d="M100 12C148 12 166 62 158 116c-7 49-26 90-58 90s-51-41-58-90C34 62 52 12 100 12Z" fill="url(#silver)"/>
+              <path d="M100 22c38 0 52 42 46 90" stroke="#FFF" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="face face--worn plate"><span class="plate-tag">Worn — model shot</span></div>
+          <span class="sheen"></span>
+        </div>
+        <div class="product-info">
+          <p class="use">Everyday</p>
+          <div class="row"><h3>Auzi Everyday</h3><span class="price">£300</span></div>
+          <p class="fit">Sterling silver · any BTE / RIC</p>
+        </div>
+      </article>
+
+      <article class="product" data-reveal>
+        <div class="shot">
+          <div class="face face--product">
+            <svg viewBox="0 0 200 220" fill="none" aria-label="Love Essence, gold cover with pearl">
+              <defs><linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0DCAC"/><stop offset=".55" stop-color="#C6A15B"/><stop offset="1" stop-color="#8A6A33"/></linearGradient></defs>
+              <path d="M100 12C148 12 166 62 158 116c-7 49-26 90-58 90s-51-41-58-90C34 62 52 12 100 12Z" fill="url(#gold1)"/>
+              <path d="M100 22c38 0 52 42 46 90" stroke="#FFF6E0" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="100" cy="96" r="13" fill="#F7F2E8" stroke="#8A6A33" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="face face--worn plate"><span class="plate-tag">Worn — model shot</span></div>
+          <span class="sheen"></span>
+        </div>
+        <div class="product-info">
+          <p class="use">Signature</p>
+          <div class="row"><h3>Love Essence</h3><span class="price">£370</span></div>
+          <p class="fit">Gold-plated silver · pearl</p>
+        </div>
+      </article>
+
+      <article class="product" data-reveal>
+        <div class="shot">
+          <div class="face face--product">
+            <svg viewBox="0 0 200 220" fill="none" aria-label="Etoile d'Or, gold cover with star-set stones">
+              <defs><linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0DCAC"/><stop offset=".55" stop-color="#C6A15B"/><stop offset="1" stop-color="#8A6A33"/></linearGradient></defs>
+              <path d="M100 12C148 12 166 62 158 116c-7 49-26 90-58 90s-51-41-58-90C34 62 52 12 100 12Z" fill="url(#gold2)"/>
+              <path d="M100 22c38 0 52 42 46 90" stroke="#FFF6E0" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+              <path d="m100 66 4 9 9 1.5-6.6 6.6 1.6 9-8-4.4-8 4.4 1.6-9-6.6-6.6 9-1.5Z" fill="#FFF6E0" stroke="#8A6A33"/>
+              <circle cx="78" cy="128" r="3.4" fill="#FFF6E0" stroke="#8A6A33"/>
+              <circle cx="122" cy="128" r="3.4" fill="#FFF6E0" stroke="#8A6A33"/>
+              <circle cx="100" cy="152" r="3.4" fill="#FFF6E0" stroke="#8A6A33"/>
+            </svg>
+          </div>
+          <div class="face face--worn plate"><span class="plate-tag">Worn — model shot</span></div>
+          <span class="sheen"></span>
+        </div>
+        <div class="product-info">
+          <p class="use">Signature</p>
+          <div class="row"><h3>Étoile d'Or</h3><span class="price">£355</span></div>
+          <p class="fit">Star-set stones · 9k gold</p>
+        </div>
+      </article>
+
+      <article class="product" data-reveal>
+        <div class="shot">
+          <div class="face face--product">
+            <svg viewBox="0 0 200 220" fill="none" aria-label="Glimora, two-tone statement cover with topaz">
+              <defs>
+                <linearGradient id="gold3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0DCAC"/><stop offset=".55" stop-color="#C6A15B"/><stop offset="1" stop-color="#8A6A33"/></linearGradient>
+                <linearGradient id="silver2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F2F5"/><stop offset="1" stop-color="#8E8F9A"/></linearGradient>
+              </defs>
+              <path d="M100 12C148 12 166 62 158 116c-7 49-26 90-58 90s-51-41-58-90C34 62 52 12 100 12Z" fill="url(#gold3)"/>
+              <path d="M100 12c-32 0-51 50-44 104 6 44 20 82 44 89Z" fill="url(#silver2)" fill-opacity=".9"/>
+              <path d="M100 22c38 0 52 42 46 90" stroke="#FFF6E0" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="112" cy="84" r="5" fill="#CFE6EF" stroke="#8A6A33"/>
+              <circle cx="120" cy="112" r="5" fill="#CFE6EF" stroke="#8A6A33"/>
+              <circle cx="112" cy="140" r="5" fill="#CFE6EF" stroke="#8A6A33"/>
+            </svg>
+          </div>
+          <div class="face face--worn plate"><span class="plate-tag">Worn — model shot</span></div>
+          <span class="sheen"></span>
+        </div>
+        <div class="product-info">
+          <p class="use">Statement</p>
+          <div class="row"><h3>Glimora</h3><span class="price">£550</span></div>
+          <p class="fit">Two-tone · topaz</p>
+        </div>
+      </article>
+
+    </div>
+    <div class="collection-foot" data-reveal>
+      <a class="link-line" href="#concierge">Shop all pieces — Hearloom ships in days</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STORIES ===== -->
+<section class="light stories section-pad" id="stories">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="h-section">Worn with pride.</h2>
+      <p class="sub">Every commission begins with a story.</p>
+    </div>
+
+    <article class="story" data-reveal>
+      <div class="numeral" aria-hidden="true">I</div>
+      <div class="plate plate--light"><span class="plate-tag">Portrait — 4:3</span></div>
+      <div class="story-body">
+        <h3>The First Bow</h3>
+        <p>A rose-gold commission for a nine-year-old's stage debut — her processor dressed for the spotlight, her curtain call taken hair-up.</p>
+        <p class="spec">9k rose gold<i>·</i>Seed pearl<i>·</i>Fits Phonak Sky</p>
+        <a class="link-line" href="#journal">Read the story</a>
+      </div>
+    </article>
+
+    <article class="story flip" data-reveal>
+      <div class="numeral" aria-hidden="true">II</div>
+      <div class="plate plate--light"><span class="plate-tag">Portrait — 4:3</span></div>
+      <div class="story-body">
+        <h3>The Wedding in Milan</h3>
+        <p>Champagne gold cast to match her ring — vows spoken hair-up for the first time since childhood.</p>
+        <p class="spec">Gold-plated silver<i>·</i>White topaz<i>·</i>Fits Oticon Intent</p>
+        <a class="link-line" href="#journal">Read the story</a>
+      </div>
+    </article>
+
+    <article class="story" data-reveal>
+      <div class="numeral" aria-hidden="true">III</div>
+      <div class="plate plate--light"><span class="plate-tag">Portrait — 4:3</span></div>
+      <div class="story-body">
+        <h3>Thirty Years, Unhidden</h3>
+        <p>Sterling silver with a single garnet — for a wearer who spent three decades under loose hair, and now takes compliments instead.</p>
+        <blockquote class="quote">“It made me agree to wear a device I'd been putting off.”</blockquote>
+        <p class="spec">Sterling silver<i>·</i>Garnet<i>·</i>Fits Cochlear Nucleus 8</p>
+        <a class="link-line" href="#journal">Read the story</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== ATELIER ===== -->
+<section class="atelier section-pad" id="atelier">
+  <div class="wrap">
+    <div class="plate" data-reveal><span class="plate-tag">Workshop / bench — 4:5</span></div>
+    <div>
+      <h2 class="h-section" data-reveal>The Atelier.</h2>
+      <p class="lede" data-reveal>A limited number of commissions open each month — designed one-to-one with co-founder Daniela, from first sketch to hand-finished piece, engraved with whatever your story asks for.</p>
+      <div class="atelier-specs" data-reveal><span>18k gold</span><span>Diamonds &amp; gemstones</span><span>Hand engraving</span><span>Named jewellery box</span></div>
+      <a class="btn btn--solid" href="#" data-reveal>Begin your commission</a>
+      <p class="note" data-reveal>Questions about fit? Co-founder Dec replies in minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== JOURNAL ===== -->
+<section class="journal section-pad" id="journal">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="h-section">The Journal.</h2>
+      <p class="sub">Stories from a community 85,000 strong.</p>
+    </div>
+    <div class="grid-journal">
+      <article class="entry" data-reveal>
+        <div class="plate"><span class="plate-tag">Editorial — 3:2</span></div>
+        <p class="meta">Behind the shoot</p>
+        <h3>Poppy, nine, wears her own design</h3>
+        <p>From sketchbook to studio lights — the youngest Auzi designer takes her turn in front of the camera.</p>
+        <span class="read">Read →</span>
+      </article>
+      <article class="entry" data-reveal>
+        <div class="plate"><span class="plate-tag">Editorial — 3:2</span></div>
+        <p class="meta">New line</p>
+        <h3>Hearloom: precious metal, every day</h3>
+        <p>Tube jewellery for BTE wearers — delicate, featherweight, and shipping in days rather than weeks.</p>
+        <span class="read">Read →</span>
+      </article>
+      <article class="entry" data-reveal>
+        <div class="plate"><span class="plate-tag">Editorial — 3:2</span></div>
+        <p class="meta">Styling notes</p>
+        <h3>Dressing a processor for evening</h3>
+        <p>Hair up, gold on. Three ways to let a cochlear processor finish an outfit instead of hiding from it.</p>
+        <span class="read">Read →</span>
+      </article>
+    </div>
+    <div class="journal-foot" data-reveal><a class="link-line" href="#">Read the journal</a></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <p class="wordmark">AUZI<sup>®</sup></p>
+      <p>Luxury hearing aid jewellery,<br>designed to be seen.</p>
+    </div>
+    <div class="foot-col">
+      <h4>House</h4>
+      <a href="#collection">The Collection</a>
+      <a href="#atelier">The Atelier</a>
+      <a href="#journal">The Journal</a>
+      <a href="#stories">Stories</a>
+    </div>
+    <div class="foot-col">
+      <h4>Care</h4>
+      <a href="#concierge">Fit &amp; compatibility</a>
+      <a href="#">Shipping &amp; returns</a>
+      <a href="#">FAQs</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="foot-col circle">
+      <h4>The Inner Circle</h4>
+      <p>Early access to commissions, restocks and stories — before anyone else hears.</p>
+      <div class="circle-form">
+        <input type="email" id="circleEmail" placeholder="Your email" aria-label="Email address">
+        <button id="circleBtn">Join</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© 2026 Auzi Hearing Ltd — deaf-owned, fashion-first</span>
+    <span>Concept by <i>YipLabs</i> · hunteryip.com</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var header = document.getElementById('header'), progress = document.getElementById('progress');
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    header.classList.toggle('scrolled', y > 40);
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? (y/h)*100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* ---- concierge ---- */
+  var state = {brand:null,type:null};
+  var step1=document.getElementById('step1'), step2=document.getElementById('step2'),
+      result=document.getElementById('result'), headline=document.getElementById('resultHeadline'),
+      stepLabel=document.getElementById('stepLabel'), resetBtn=document.getElementById('resetConcierge');
+
+  step1.querySelectorAll('.chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      step1.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active')});
+      chip.classList.add('active'); state.brand = chip.dataset.brand;
+      step2.classList.add('show'); stepLabel.innerHTML = '02 <b>· Your device type</b>';
+      resetBtn.hidden = false; result.classList.remove('show');
+    });
+  });
+  step2.querySelectorAll('.chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      step2.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active')});
+      chip.classList.add('active'); state.type = chip.dataset.type;
+      headline.textContent = 'Every ' + state.brand + ' ' + state.type.toLowerCase() + ' — covered.';
+      stepLabel.innerHTML = '03 <b>· Your matches</b>';
+      result.classList.add('show');
+      if(!rm) result.scrollIntoView({behavior:'smooth', block:'nearest'});
+    });
+  });
+  resetBtn.addEventListener('click', function(){
+    state={brand:null,type:null};
+    document.querySelectorAll('.concierge .chip').forEach(function(c){c.classList.remove('active')});
+    step2.classList.remove('show'); result.classList.remove('show');
+    resetBtn.hidden = true; stepLabel.innerHTML = '01 <b>· Your device</b>';
+  });
+
+  /* ---- inner circle ---- */
+  var circleBtn = document.getElementById('circleBtn');
+  circleBtn.addEventListener('click', function(){
+    var email = document.getElementById('circleEmail');
+    if(email.value.indexOf('@') === -1){ email.focus(); return; }
+    circleBtn.textContent = 'Welcome'; circleBtn.disabled = true;
+    email.value = ''; email.placeholder = "You're in — first to hear.";
+  });
+
+  /* ---- motion ---- */
+  if(rm || !window.gsap) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  var arc = document.getElementById('arcPath');
+  if(arc){ var len = arc.getTotalLength(); arc.style.strokeDasharray = len; arc.style.strokeDashoffset = len; }
+
+  gsap.timeline({defaults:{ease:'power3.out'}})
+    .from('.hero h1 .row span', {yPercent:110, duration:1.1, stagger:.14}, .1)
+    .from('.collection-tag', {opacity:0, x:-24, duration:.8}, .2)
+    .to(arc, {strokeDashoffset:0, duration:2.2, ease:'power2.inOut'}, .3)
+    .from('.hero .lede, .hero-ctas', {opacity:0, y:26, duration:.9, stagger:.12}, .9)
+    .from('.announce, .hero-foot', {opacity:0, duration:1}, 1.2);
+
+  gsap.to('.mark', {yPercent:-12, rotation:6, ease:'none',
+    scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+  gsap.to('.hero-bg .plate', {scale:1.08, ease:'none',
+    scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+
+  gsap.utils.toArray('[data-reveal], .h-section').forEach(function(el){
+    gsap.from(el, {opacity:0, y:30, duration:.9, ease:'power3.out',
+      scrollTrigger:{trigger:el, start:'top 88%', once:true}});
+  });
+
+  gsap.utils.toArray('.story').forEach(function(el){
+    gsap.from(el.querySelector('.plate'), {opacity:0, x: el.classList.contains('flip') ? 40 : -40,
+      duration:1, ease:'power3.out', scrollTrigger:{trigger:el, start:'top 82%', once:true}});
+  });
+
+  ScrollTrigger.batch('.product', {start:'top 88%', once:true,
+    onEnter:function(b){ gsap.from(b, {opacity:0, y:40, duration:.9, stagger:.12, ease:'power3.out'}); }});
+})();
+</script>
+</body>
+</html>
